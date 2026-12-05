@@ -1,8 +1,15 @@
 
+import re
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models.document_chunk import DocumentChunk
+
+
+def _build_or_tsquery_text(question: str) -> str:
+    """Extract alphanumeric words and join with OR for fallback full-text search."""
+    tokens = re.findall(r"[A-Za-z0-9]+", question.strip())
+    return " | ".join(dict.fromkeys(tokens))
 
 
 def retrieve_keyword_chunks(
@@ -32,15 +39,15 @@ def retrieve_keyword_chunks(
     if not 1 <= top_k <= 20:
         raise ValueError("top_k must be between 1 and 20.")
 
-    # 2. Convert document text into searchable tokens.
+    # 2. Convert document text into searchable tokens (English removes stopwords).
     document_vector = func.to_tsvector(
-        "simple",
+        "english",
         DocumentChunk.chunk_text
     )
 
     # 3. Convert the doctor's question into a PostgreSQL search query.
     search_query = func.websearch_to_tsquery(
-        "simple",
+        "english",
         question.strip()
     )
 
@@ -70,6 +77,32 @@ def retrieve_keyword_chunks(
         .limit(top_k)
         .all()
     )
+
+    # Fallback: if strict AND query matched nothing, try OR across tokens.
+    if not results:
+        or_text = _build_or_tsquery_text(question)
+        if or_text:
+            or_query = func.to_tsquery("english", or_text)
+            or_score = func.ts_rank_cd(document_vector, or_query).label("keyword_score")
+            results = (
+                db.query(
+                    DocumentChunk.id,
+                    DocumentChunk.document_id,
+                    DocumentChunk.patient_id,
+                    DocumentChunk.chunk_index,
+                    DocumentChunk.chunk_text,
+                    DocumentChunk.page_no,
+                    DocumentChunk.document_date,
+                    or_score,
+                )
+                .filter(
+                    DocumentChunk.patient_id == patient_id,
+                    document_vector.op("@@")(or_query),
+                )
+                .order_by(or_score.desc())
+                .limit(top_k)
+                .all()
+            )
 
     # 6. Format results.
     retrieved_chunks = []

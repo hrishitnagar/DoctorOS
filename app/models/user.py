@@ -30,6 +30,22 @@ class User(Base, TimestampMixin):
         Boolean, default=True, nullable=False
     )
 
+    phone: Mapped[str | None] = mapped_column(
+        String(20), nullable=True
+    )
+
+    medical_registration_number: Mapped[str | None] = mapped_column(
+        String(100), unique=True, index=True, nullable=True
+    )
+
+    specialization: Mapped[str | None] = mapped_column(
+        String(150), nullable=True
+    )
+
+    hospital_name: Mapped[str | None] = mapped_column(
+        String(200), nullable=True
+    )
+
     appointments: Mapped[list[Appointment]] = relationship(
         back_populates="doctor"
     )

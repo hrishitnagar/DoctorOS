@@ -10,6 +10,9 @@ from app.models.document import Document
 
 from app.services.ocr_service import process_document_ocr
 from app.services.chunking_service import create_document_chunks
+from app.services.embedding_persistence_service import (
+    generate_document_embeddings,
+)
 
 from app.services.medical_extraction_service import (
     extract_and_validate_medical_data,
@@ -74,23 +77,41 @@ def process_document_pipeline(
             document.id,
         )
 
-        # STEP 2: Generate and persist RAG chunks
+        # STEP 2: Generate and persist RAG chunks + embeddings
         try:
             chunks_created = create_document_chunks(
                 db=db,
                 document=document,
             )
 
+            embeddings_created = 0
+            try:
+                emb_result = generate_document_embeddings(
+                    db=db,
+                    document_id=document.id,
+                )
+                embeddings_created = emb_result.get("embeddings_created", 0)
+            except Exception as emb_error:
+                db.rollback()
+                logger.exception(
+                    "Embedding generation failed for document_id=%s. "
+                    "Continuing medical extraction: %s",
+                    document_id,
+                    emb_error,
+                )
+
             chunking_result = {
                 "success": True,
                 "chunks_created": chunks_created,
+                "embeddings_created": embeddings_created,
                 "message": "Document chunks created successfully.",
             }
 
             logger.info(
-                "Chunking completed for document_id=%s, chunks=%s",
+                "Chunking completed for document_id=%s, chunks=%s, embeddings=%s",
                 document.id,
                 chunks_created,
+                embeddings_created,
             )
 
         except Exception as chunking_error:
