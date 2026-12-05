@@ -61,16 +61,16 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Q[Doctor's question] --> G{Appointment-based<br/>authorization}
-    G -->|no appointment| X[403 Forbidden]
-    G -->|authorized| V[pgvector cosine search<br/>top 20]
-    G -->|authorized| K[PostgreSQL full-text search<br/>top 20]
-    V --> R[Reciprocal Rank Fusion<br/>k = 60]
+    Q["Doctor's question"] --> G{"Appointment-based<br/>authorization"}
+    G -->|no appointment| X["403 Forbidden"]
+    G -->|authorized| V["pgvector cosine search<br/>top 20"]
+    G -->|authorized| K["PostgreSQL full-text search<br/>top 20"]
+    V --> R["Reciprocal Rank Fusion<br/>k = 60"]
     K --> R
-    R --> T[Top 5 chunks<br/>filtered by patient_id in SQL]
-    T --> L[Gemini-4-Hydrogen<br/>temperature 0.2]
-    L --> C[Citation validator<br/>[S1] ... [S5]]
-    C --> A[Cited answer + audit log]
+    R --> T["Top 5 chunks<br/>filtered by patient_id in SQL"]
+    T --> L["Gemini 2.5 Flash<br/>temperature 0.2"]
+    L --> C["Citation validator<br/>[S1] ... [S5]"]
+    C --> Z["Cited answer + audit log"]
 ```
 
 - **Patient isolation at the database level:** `WHERE patient_id = :id` runs *inside* the SQL query, with a second ownership check in code.
