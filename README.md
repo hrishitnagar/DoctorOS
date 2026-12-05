@@ -11,7 +11,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20+%20pgvector-336791?logo=postgresql&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-2.5%20Flash-8E75B2?logo=googlegemini&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-4%20Flash-8E75B2?logo=googlegemini&logoColor=white)
 
 </div>
 
@@ -59,7 +59,7 @@ flowchart LR
 
 ### 🔎 How the RAG pipeline works
 
-```mermaid
+
 flowchart TD
     Q[Doctor's question] --> G{Appointment-based<br/>authorization}
     G -->|no appointment| X[403 Forbidden]
@@ -68,7 +68,7 @@ flowchart TD
     V --> R[Reciprocal Rank Fusion<br/>k = 60]
     K --> R
     R --> T[Top 5 chunks<br/>filtered by patient_id in SQL]
-    T --> L[Gemini 2.5 Flash<br/>temperature 0.2]
+    T --> L[Gemini-4-Hydrogen<br/>temperature 0.2]
     L --> C[Citation validator<br/>[S1] ... [S5]]
     C --> A[Cited answer + audit log]
 ```
