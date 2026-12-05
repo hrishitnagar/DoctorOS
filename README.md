@@ -181,16 +181,6 @@ npm run dev                     # http://localhost:5173
 
 ---
 
-## 📸 Screenshots
-
-<!-- Add your screenshots here -->
-| Login | Dashboard |
-|---|---|
-| ![Login](docs/login.png) | ![Dashboard](docs/dashboard.png) |
-
-| AI Assistant with citations | Review Dashboard |
-|---|---|
-| ![AI](docs/ai-chat.png) | ![Review](docs/review.png) |
 
 ---
 
